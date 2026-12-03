@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem SK GTY & Definitif - Yayasan Insan Cita Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            yicn: {
+              DEFAULT: '#2E6B26',
+              dark: '#1F4B19',
+              light: '#EBF3EA',
+              accent: '#8CC63F'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+
+    /* Styling Kertas A4 Resmi */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 15mm 18mm;
+      background: white;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+      font-size: 11pt;
+      line-height: 1.35;
+      box-sizing: border-box;
+      position: relative;
+      margin: 0 auto 24px auto;
+    }
+
+    .a4-landscape {
+      width: 297mm;
+      min-height: 210mm;
+      padding: 14mm 16mm;
+      background: white;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+      font-size: 10pt;
+      line-height: 1.3;
+      box-sizing: border-box;
+      position: relative;
+      margin: 0 auto 24px auto;
+    }
+
+    .kop-border {
+      border-top: 1.5px solid #000;
+      border-bottom: 3.5px solid #000;
+      height: 3px;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sk-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sk-table th, .sk-table td {
+      border: 1px solid #000;
+      padding: 5px 6px;
+      vertical-align: middle;
+    }
+
+    .sk-table th {
+      background-color: #2E6B26 !important;
+      color: #ffffff !important;
+      font-weight: bold;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sk-table tr:nth-child(even) td {
+      background-color: #f6faf6 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Mode Print */
+    @media print {
+      body {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #previewContainer {
+        transform: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      .a4-page, .a4-landscape {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-page:last-child, .a4-landscape:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+  <!-- TOP NAVBAR -->
+  <header class="no-print bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-yicn flex items-center justify-center text-white font-bold shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Generator SK GTY & Definitif</h1>
+        <p class="text-xs text-slate-500">Yayasan Insan Cita Nusantara – Kabupaten Bogor</p>
+      </div>
+    </div>
+
+    <!-- TOOLBAR KANAN -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Status Google Sheets -->
+      <div class="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+        <button onclick="openSheetModal()" id="btnSheetStatus" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 transition">
+          <span id="sheetDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="sheetStatusText">Sheet Terhubung</span>
+          <svg class="w-3.5 h-3.5 text-slate-500 ml-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+        <button onclick="pullFromGoogleSheet(false)" title="Tarik Data Terbaru dari Google Sheet" class="p-1.5 text-slate-600 hover:text-yicn hover:bg-white rounded-md transition ml-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+          </svg>
+        </button>
+        <button onclick="pushToGoogleSheet(false)" title="Kirim / Simpan Data ke Google Sheet" class="p-1.5 text-slate-600 hover:text-yicn hover:bg-white rounded-md transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Export Buttons -->
+      <button onclick="exportToWord()" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Unduh Word (.docx)</span>
+      </button>
+
+      <button onclick="exportToPDF()" class="flex items-center gap-1.5 bg-yicn hover:bg-yicn-dark text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Unduh PDF / Cetak</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE TAB SWITCHER -->
+  <div class="no-print flex lg:hidden bg-slate-100 border-b border-slate-200">
+    <button id="tabEditorBtn" onclick="switchMobileTab('editor')" class="flex-1 py-2.5 text-sm font-semibold text-yicn border-b-2 border-yicn bg-white flex items-center justify-center gap-1.5">
+      Form & Data Guru
+    </button>
+    <button id="tabPreviewBtn" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 text-sm font-medium text-slate-600 flex items-center justify-center gap-1.5">
+      Pratinjau Dokumen
+    </button>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex overflow-hidden">
+
+    <!-- PANEL KIRI: EDITOR & FORM INPUT -->
+    <section id="leftPanel" class="no-print w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">
+      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+        <!-- 1. PILIH UNIT SEKOLAH & JENIS SK -->
+        <div class="bg-yicn-light/60 border border-yicn/20 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-yicn">1. Pengaturan Utama SK</span>
+            <span class="text-[11px] bg-white px-2 py-0.5 rounded-full text-yicn font-medium border border-yicn/20">Yayasan Insan Cita Nusantara</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Sekolah Naungan</label>
+            <select id="inpUnit" onchange="handleConfigChange()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-yicn focus:outline-none focus:ring-1 focus:ring-yicn">
+              <option value="SMPIT Sinergi Islamic Boarding School">SMPIT Sinergi Islamic Boarding School</option>
+              <option value="SMA IT Insan Cendekia Madani Gunung Geulis Bogor">SMA IT Insan Cendekia Madani Gunung Geulis Bogor</option>
+              <option value="ALL">Semua Unit (Gabungan Yayasan)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Ketetapan SK</label>
+              <select id="inpJenisSk" onchange="handleConfigChange()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 focus:border-yicn focus:outline-none">
+                <option value="GTY_TAHUNAN">SK GTY Tahunan (Berkesinambungan)</option>
+                <option value="DEFINITIF">SK Definitif (Permanen)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Format Dokumen</label>
+              <select id="inpModeDok" onchange="handleConfigChange()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 focus:border-yicn focus:outline-none">
+                <option value="KOLEKTIF">Kolektif (SK + Lampiran)</option>
+                <option value="PERORANGAN">Perorangan (1 Guru 1 SK)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat Keputusan</label>
+              <input type="text" id="inpNoSk" oninput="handleConfigChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-yicn focus:outline-none" placeholder="001/SK-GTY/YICN/VII/2026" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Pelajaran</label>
+              <input type="text" id="inpTahunPelajaran" oninput="handleConfigChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-yicn focus:outline-none" placeholder="2026/2027" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Penetapan SK</label>
+              <input type="date" id="inpTglSk" onchange="handleConfigChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-yicn focus:outline-none" />
+            </div>
+            <div id="wrapTglBerakhir">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Berlaku Sampai Tanggal</label>
+              <input type="date" id="inpTglBerakhir" onchange="handleConfigChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-yicn focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ketua Yayasan</label>
+              <input type="text" id="inpKetua" oninput="handleConfigChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-yicn focus:outline-none" placeholder="Nama Ketua Yayasan" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Rapat Pengurus</label>
+              <input type="text" id="inpTglRapat" oninput="handleConfigChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-yicn focus:outline-none" placeholder="25 Juni 2026" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. IMPORT / TEMPLATE EXCEL & KOP LOGO -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">2. Impor Massal & Logo Kop</span>
+            <label class="cursor-pointer text-[11px] font-semibold text-yicn hover:underline">
+              Ganti File Logo
+              <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadExcelTemplate()" class="flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Template Excel</span>
+            </button>
+            <label class="cursor-pointer flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Import Excel / CSV</span>
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcelFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. DAFTAR NAMA GURU -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">3. Daftar Guru Terlampir</span>
+              <span id="guruCountBadge" class="ml-1.5 text-[11px] bg-yicn text-white px-2 py-0.5 rounded-full font-semibold">0</span>
+            </div>
+            <button onclick="openGuruModal()" class="flex items-center gap-1 bg-yicn hover:bg-yicn-dark text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Tambah Guru</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-100 px-3 py-1.5 rounded-lg text-xs">
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="chkSelectAll" onchange="toggleSelectAll(this.checked)" class="rounded text-yicn focus:ring-yicn" />
+              <span>Pilih Semua di Unit Ini</span>
+            </label>
+            <button onclick="clearAllTeachers()" class="text-red-600 hover:underline text-[11px] font-medium">Hapus Semua</button>
+          </div>
+
+          <div id="guruListContainer" class="space-y-2 pb-6">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PANEL KANAN: LIVE PREVIEW DOKUMEN -->
+    <section id="rightPanel" class="hidden lg:flex flex-1 flex-col bg-slate-200/80 h-full overflow-hidden">
+      <!-- Bar Kontrol Zoom -->
+      <div class="no-print bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-1.5 flex items-center justify-between text-xs">
+        <span class="font-medium text-slate-600">Pratinjau Dokumen Resmi (Ukuran A4)</span>
+        <div class="flex items-center gap-2">
+          <button onclick="changeZoom(-0.1)" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+          <span id="zoomLabel" class="w-12 text-center font-semibold text-slate-700">85%</span>
+          <button onclick="changeZoom(0.1)" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+          <button onclick="resetZoom()" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600">Reset</button>
+        </div>
+      </div>
+
+      <!-- Area Scroll Kertas -->
+      <div class="flex-1 overflow-auto p-6">
+        <div id="previewContainer" class="origin-top transition-transform duration-150">
+          <!-- Dokumen A4 dirender di sini -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT GURU -->
+  <div id="guruModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="bg-yicn px-5 py-3.5 flex items-center justify-between text-white">
+        <h3 id="guruModalTitle" class="font-bold text-sm">Tambah Data Guru Tetap Yayasan</h3>
+        <button onclick="closeGuruModal()" class="text-white/80 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <form id="guruForm" onsubmit="saveGuruForm(event)" class="p-5 space-y-3 max-h-[82vh] overflow-y-auto text-xs">
+        <input type="hidden" id="editGuruId" />
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Unit Sekolah Penempatan *</label>
+          <select id="fUnit" required class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none">
+            <option value="SMPIT Sinergi Islamic Boarding School">SMPIT Sinergi Islamic Boarding School</option>
+            <option value="SMA IT Insan Cendekia Madani Gunung Geulis Bogor">SMA IT Insan Cendekia Madani Gunung Geulis Bogor</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+            <input type="text" id="fNama" required placeholder="Ahmad Fauzi, S.Pd." class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tempat, Tanggal Lahir *</label>
+            <input type="text" id="fTtl" required placeholder="Bogor, 12 Mei 1990" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">NUPTK / NPK</label>
+            <input type="text" id="fNuptk" placeholder="1234567890123456 atau -" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Pendidikan Terakhir *</label>
+            <input type="text" id="fPendidikan" required placeholder="S1 Pendidikan Matematika" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nomor SK GTY Pertama</label>
+            <input type="text" id="fNoSkLama" placeholder="005/SK-GTY/YICN/VII/2023" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tgl SK GTY Pertama</label>
+            <input type="text" id="fTglSkLama" placeholder="01 Juli 2023" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">TMT Awal Pengangkatan GTY *</label>
+            <input type="date" id="fTmtAwal" required class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tugas Mengajar / Jabatan *</label>
+            <input type="text" id="fJabatan" required placeholder="Guru Mapel Matematika / Wakasek" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-yicn focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeGuruModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-yicn text-white font-semibold hover:bg-yicn-dark">Simpan Data Guru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN GOOGLE SHEETS -->
+  <div id="sheetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200">
+      <div class="bg-slate-800 px-5 py-3.5 flex items-center justify-between text-white">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <span>Sinkronisasi Database Google Sheets</span>
+          <span class="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full">Terhubung Otomatis</span>
+        </h3>
+        <button onclick="closeSheetModal()" class="text-white/80 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs max-h-[85vh] overflow-y-auto">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">URL Web App Google Apps Script (Sudah Tertanam Permanen)</label>
+          <input type="url" id="inpGasUrl" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-[11px] bg-slate-50 focus:border-yicn focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">URL ini sudah tertanam langsung di aplikasi sehingga otomatis terhubung di perangkat mana pun.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveAndTestGasUrl()" class="bg-yicn hover:bg-yicn-dark text-white px-3.5 py-2 rounded-lg font-semibold">Simpan & Tes Koneksi</button>
+          <button onclick="pushToGoogleSheet(false)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-semibold">Kirim Semua Data ke Sheet</button>
+          <button onclick="pullFromGoogleSheet(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-semibold">Tarik Data dari Sheet</button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Kode Google Apps Script (Cadangan)</span>
+            <button onclick="copyGasScript()" class="text-yicn font-semibold hover:underline">Salin Kode Script</button>
+          </div>
+          <pre id="gasCodeBlock" class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto max-h-36 font-mono"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI DEFAULT & URL GOOGLE APPS SCRIPT TERTANAM PERMANEN
+    // =========================================================================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxhcglTAqa3Hi7Sg1NgxazHVD_uRCvgsHCPU1h39kXr4n1DplqXrp7Jf75IeHA_zNoR/exec';
+
+    const GAS_SOURCE_CODE = `function doGet(e) { return handleRequest(e); }
+function doPost(e) { return handleRequest(e); }
+
+function handleRequest(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'get';
+    var postData = null;
+    if (e && e.postData && e.postData.contents) {
+      postData = JSON.parse(e.postData.contents);
+      if (postData.action) action = postData.action;
+    }
+    var sheetsConfig = [
+      { name: 'Master_Semua_Guru', filter: null },
+      { name: 'SMPIT_Sinergi', filter: 'SMPIT Sinergi Islamic Boarding School' },
+      { name: 'SMAIT_Insan_Cendekia', filter: 'SMA IT Insan Cendekia Madani Gunung Geulis Bogor' }
+    ];
+    var headers = [
+      'ID', 'Unit Sekolah', 'Nama Lengkap & Gelar', 'Tempat, Tgl Lahir',
+      'NUPTK / NPK', 'Pendidikan Terakhir', 'No. SK Pertama', 'Tgl SK Pertama',
+      'TMT Awal GTY', 'Tugas Mengajar / Jabatan', 'Aktif di SK'
+    ];
+    sheetsConfig.forEach(function(cfg) {
+      var sh = ss.getSheetByName(cfg.name);
+      if (!sh) {
+        sh = ss.insertSheet(cfg.name);
+        sh.appendRow(headers);
+        sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#2E6B26').setFontColor('#FFFFFF');
+        sh.setFrozenRows(1);
+      }
+    });
+    if (action === 'sync' && postData && Array.isArray(postData.teachers)) {
+      var teachers = postData.teachers;
+      sheetsConfig.forEach(function(cfg) {
+        var sh = ss.getSheetByName(cfg.name);
+        if (sh.getLastRow() > 1) {
+          sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).clearContent();
+        }
+        var filtered = cfg.filter ? teachers.filter(function(t) { return t.unit === cfg.filter; }) : teachers;
+        if (filtered.length > 0) {
+          var rows = filtered.map(function(t) {
+            return [
+              t.id || '', t.unit || '', t.nama || '', t.ttl || '',
+              t.nuptk || '', t.pendidikan || '', t.noSkLama || '', t.tglSkLama || '',
+              t.tmtAwal || '', t.jabatan || '', t.selected ? 'YA' : 'TIDAK'
+            ];
+          });
+          sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+        }
+      });
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'success',
+        message: 'Data tersinkronisasi (' + teachers.length + ' guru).'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    var masterSheet = ss.getSheetByName('Master_Semua_Guru');
+    var lastRow = masterSheet.getLastRow();
+    var resultTeachers = [];
+    if (lastRow > 1) {
+      var data = masterSheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+      resultTeachers = data.filter(function(r) { return r[2] !== ''; }).map(function(r, idx) {
+        return {
+          id: r[0] ? String(r[0]) : 'gs_' + (idx + 1),
+          unit: String(r[1] || 'SMPIT Sinergi Islamic Boarding School'),
+          nama: String(r[2] || ''),
+          ttl: String(r[3] || ''),
+          nuptk: String(r[4] || '-'),
+          pendidikan: String(r[5] || ''),
+          noSkLama: String(r[6] || ''),
+          tglSkLama: String(r[7] || ''),
+          tmtAwal: formatDateStr(r[8]),
+          jabatan: String(r[9] || ''),
+          selected: String(r[10]).toUpperCase() !== 'TIDAK'
+        };
+      });
+    }
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      teachers: resultTeachers
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+function formatDateStr(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    return val.getFullYear() + '-' + ('0' + (val.getMonth() + 1)).slice(-2) + '-' + ('0' + val.getDate()).slice(-2);
+  }
+  return String(val);
+}`;
+
+    // =========================================================================
+    // 2. STATE APLIKASI
+    // =========================================================================
+    let state = {
+      unit: 'SMPIT Sinergi Islamic Boarding School',
+      jenisSk: 'GTY_TAHUNAN',
+      modeDok: 'KOLEKTIF',
+      noSk: '001/SK-GTY/YICN/VII/2026',
+      tahunPelajaran: '2026/2027',
+      tglSk: '2026-07-01',
+      tglBerakhir: '2027-06-30',
+      ketua: 'H. Ahmad Hidayat, M.Pd.',
+      tglRapat: '25 Juni 2026',
+      gasUrl: DEFAULT_GAS_URL,
+      customLogoDataUrl: '',
+      teachers: [
+        {
+          id: 'g1',
+          unit: 'SMPIT Sinergi Islamic Boarding School',
+          nama: 'Ahmad Fauzi, S.Pd.',
+          ttl: 'Bogor, 12 Mei 1990',
+          nuptk: '1234567890123456',
+          pendidikan: 'S1 Pendidikan Matematika',
+          noSkLama: '005/SK-GTY/YICN/VII/2023',
+          tglSkLama: '01 Juli 2023',
+          tmtAwal: '2023-07-01',
+          jabatan: 'Guru Mapel Matematika / Wakasek Kurikulum',
+          selected: true
+        },
+        {
+          id: 'g2',
+          unit: 'SMPIT Sinergi Islamic Boarding School',
+          nama: 'Siti Aminah, S.Pd.I.',
+          ttl: 'Sukabumi, 24 Agustus 1993',
+          nuptk: '9876543210987654',
+          pendidikan: 'S1 Pendidikan Agama Islam',
+          noSkLama: '008/SK-GTY/YICN/VII/2024',
+          tglSkLama: '01 Juli 2024',
+          tmtAwal: '2024-07-01',
+          jabatan: 'Guru Mapel PAI / Wali Kelas VIII-A',
+          selected: true
+        },
+        {
+          id: 'g3',
+          unit: 'SMA IT Insan Cendekia Madani Gunung Geulis Bogor',
+          nama: 'Muhammad Ridwan, M.Pd.',
+          ttl: 'Bandung, 10 November 1989',
+          nuptk: '4567890123456789',
+          pendidikan: 'S2 Pendidikan Fisika',
+          noSkLama: '002/SK-GTY/YICN/VII/2023',
+          tglSkLama: '01 Juli 2023',
+          tmtAwal: '2023-07-01',
+          jabatan: 'Guru Mapel Fisika / Kepala Lab IPA',
+          selected: true
+        }
+      ]
+    };
+
+    let currentZoom = 0.82;
+
+    // =========================================================================
+    // 3. PENYIMPANAN LOKAL & HELPER TANGGAL / MASA KERJA
+    // =========================================================================
+    function loadStateFromStorage() {
+      try {
+        const saved = localStorage.getItem('yicn_sk_app_v2');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+        // Pastikan selalu menggunakan DEFAULT_GAS_URL jika kosong
+        if (!state.gasUrl || state.gasUrl.trim() === '') {
+          state.gasUrl = DEFAULT_GAS_URL;
+        }
+      } catch (e) {
+        console.warn('Gagal memuat localStorage:', e);
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem('yicn_sk_app_v2', JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan localStorage:', e);
+      }
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const y = parts[0];
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parts[2];
+      return `${d} ${bulan[m] || ''} ${y}`;
+    }
+
+    function formatShortDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function hitungMasaKerja(tmtIso, refIso) {
+      if (!tmtIso) return '00 Tahun
+00 Bulan';
+      const d1 = new Date(tmtIso);
+      const d2 = refIso ? new Date(refIso) : new Date();
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime()) || d2 < d1) {
+        return '00 Tahun
+00 Bulan';
+      }
+      let totalMonths = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+      if (d2.getDate() < d1.getDate()) {
+        totalMonths--;
+      }
+      if (totalMonths < 0) totalMonths = 0;
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+      const yStr = String(years).padStart(2, '0');
+      const mStr = String(months).padStart(2, '0');
+      return `${yStr} Tahun
+${mStr} Bulan`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. LOGO VECTOR SVG & KONVERSI KE PNG UNTUK WORD
+    // =========================================================================
+    function getLogoSvgMarkup(widthPx = 215) {
+      if (state.customLogoDataUrl) {
+        return `<img src="${state.customLogoDataUrl}" style="width:${widthPx}px; height:auto; object-fit:contain;" alt="Logo Yayasan" />`;
+      }
+      return `
+        <svg width="${widthPx}" viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <!-- Buku Hitam -->
+          <path d="M 18 55 Q 72 28 118 58 Q 164 28 218 55 L 218 158 Q 164 132 118 162 Q 72 132 18 158 Z" fill="none" stroke="#2D2D2D" stroke-width="8" stroke-linejoin="round"/>
+          <!-- Lengkung Bawah Hijau -->
+          <path d="M 16 172 Q 72 146 118 176 Q 164 146 220 172" fill="none" stroke="#8CC63F" stroke-width="7" stroke-linecap="round"/>
+          <!-- Kubah Hijau -->
+          <path d="M 76 130 L 76 52 Q 76 26 118 10 Q 160 26 160 52 L 160 130" fill="none" stroke="#8CC63F" stroke-width="7" stroke-linecap="round"/>
+          <!-- Bintang Ornamen Tengah -->
+          <g transform="translate(118, 92)" fill="#151B26">
+            <polygon points="0,-22 7,-13 0,-5 -7,-13"/>
+            <polygon points="0,22 7,13 0,5 -7,13"/>
+            <polygon points="-22,0 -13,-7 -5,0 -13,7"/>
+            <polygon points="22,0 13,-7 5,0 13,7"/>
+            <polygon points="-15,-15 -6,-13 -5,-5 -13,-6"/>
+            <polygon points="15,-15 6,-13 5,-5 13,-6"/>
+            <polygon points="-15,15 -6,13 -5,5 -13,6"/>
+            <polygon points="15,15 6,13 5,5 13,6"/>
+          </g>
+          <!-- Garis Pemisah Vertikal -->
+          <line x1="238" y1="36" x2="238" y2="162" stroke="#4B4B4B" stroke-width="4" stroke-linecap="round"/>
+          <!-- Teks Yayasan -->
+          <text x="256" y="70" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="bold" fill="#3D3D3D" letter-spacing="2">YAYASAN</text>
+          <text x="256" y="114" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="bold" fill="#3D3D3D" letter-spacing="2">INSAN CITA</text>
+          <text x="256" y="158" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="bold" fill="#3D3D3D" letter-spacing="2">NUSANTARA</text>
+        </svg>
+      `;
+    }
+
+    function getLogoPngBase64() {
+      return new Promise((resolve) => {
+        if (state.customLogoDataUrl) {
+          resolve(state.customLogoDataUrl.split(',')[1]);
+          return;
+        }
+        const svgStr = getLogoSvgMarkup(440);
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 440;
+          canvas.height = 150;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          const dataUrl = canvas.toDataURL('image/png');
+          resolve(dataUrl.split(',')[1]);
+        };
+        img.onerror = function() {
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.customLogoDataUrl = e.target.result;
+        saveStateToStorage();
+        renderPreview();
+        showToast('Logo kop surat berhasil diperbarui.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 5. SINKRONISASI INPUT & FILTER DATA GURU
+    // =========================================================================
+    function syncInputsFromState() {
+      document.getElementById('inpUnit').value = state.unit;
+      document.getElementById('inpJenisSk').value = state.jenisSk;
+      document.getElementById('inpModeDok').value = state.modeDok;
+      document.getElementById('inpNoSk').value = state.noSk;
+      document.getElementById('inpTahunPelajaran').value = state.tahunPelajaran;
+      document.getElementById('inpTglSk').value = state.tglSk;
+      document.getElementById('inpTglBerakhir').value = state.tglBerakhir;
+      document.getElementById('inpKetua').value = state.ketua;
+      document.getElementById('inpTglRapat').value = state.tglRapat;
+      document.getElementById('inpGasUrl').value = state.gasUrl || DEFAULT_GAS_URL;
+
+      const wrapBerakhir = document.getElementById('wrapTglBerakhir');
+      if (state.jenisSk === 'DEFINITIF') {
+        wrapBerakhir.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        wrapBerakhir.classList.remove('opacity-40', 'pointer-events-none');
+      }
+      updateSheetStatusUI();
+    }
+
+    function handleConfigChange() {
+      state.unit = document.getElementById('inpUnit').value;
+      state.jenisSk = document.getElementById('inpJenisSk').value;
+      state.modeDok = document.getElementById('inpModeDok').value;
+      state.noSk = document.getElementById('inpNoSk').value;
+      state.tahunPelajaran = document.getElementById('inpTahunPelajaran').value;
+      state.tglSk = document.getElementById('inpTglSk').value;
+      state.tglBerakhir = document.getElementById('inpTglBerakhir').value;
+      state.ketua = document.getElementById('inpKetua').value;
+      state.tglRapat = document.getElementById('inpTglRapat').value;
+
+      const wrapBerakhir = document.getElementById('wrapTglBerakhir');
+      if (state.jenisSk === 'DEFINITIF') {
+        wrapBerakhir.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        wrapBerakhir.classList.remove('opacity-40', 'pointer-events-none');
+      }
+
+      saveStateToStorage();
+      renderGuruList();
+      renderPreview();
+    }
+
+    function getFilteredTeachers() {
+      if (state.unit === 'ALL') return state.teachers;
+      return state.teachers.filter(t => t.unit === state.unit);
+    }
+
+    function getSelectedTeachers() {
+      return getFilteredTeachers().filter(t => t.selected);
+    }
+
+    function getUnitDisplayName() {
+      if (state.unit === 'ALL') {
+        return 'SMPIT SINERGI ISLAMIC BOARDING SCHOOL & SMA IT INSAN CENDEKIA MADANI GUNUNG GEULIS BOGOR';
+      }
+      return state.unit.toUpperCase();
+    }
+
+    // =========================================================================
+    // 6. RENDER DAFTAR GURU DI SIDEBAR
+    // =========================================================================
+    function renderGuruList() {
+      const container = document.getElementById('guruListContainer');
+      const filtered = getFilteredTeachers();
+      const selectedCount = filtered.filter(t => t.selected).length;
+
+      document.getElementById('guruCountBadge').textContent = `${selectedCount}/${filtered.length}`;
+      const chkAll = document.getElementById('chkSelectAll');
+      chkAll.checked = filtered.length > 0 && selectedCount === filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
+            Belum ada data guru untuk unit ini.<br/>Klik <b>+ Tambah Guru</b> atau tarik data dari Google Sheet.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((g, idx) => {
+        const mk = hitungMasaKerja(g.tmtAwal, state.tglSk).replace('
+', ' ');
+        const unitShort = g.unit.includes('SMPIT') ? 'SMPIT Sinergi' : 'SMA IT ICM';
+        return `
+          <div class="p-3 rounded-xl border ${g.selected ? 'border-yicn/40 bg-yicn-light/25' : 'border-slate-200 bg-white'} transition flex items-start gap-2.5">
+            <input type="checkbox" ${g.selected ? 'checked' : ''} onchange="toggleGuruSelect('${g.id}', this.checked)" class="mt-1 rounded text-yicn focus:ring-yicn cursor-pointer" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-bold text-xs text-slate-900 truncate">${idx + 1}. ${escapeHtml(g.nama)}</h4>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium shrink-0">${unitShort}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(g.jabatan)}</p>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[10px] text-slate-500">
+                <span>TMT: <b>${formatShortDate(g.tmtAwal)}</b></span>
+                <span>Masa Kerja: <b class="text-yicn">${mk}</b></span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button onclick="openGuruModal('${g.id}')" title="Edit Guru" class="p-1 text-slate-500 hover:text-blue-600 rounded bg-slate-100 hover:bg-blue-50">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+              <button onclick="deleteGuru('${g.id}')" title="Hapus Guru" class="p-1 text-slate-500 hover:text-red-600 rounded bg-slate-100 hover:bg-red-50">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleGuruSelect(id, checked) {
+      const idx = state.teachers.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        state.teachers[idx].selected = checked;
+        saveStateToStorage();
+        renderGuruList();
+        renderPreview();
+      }
+    }
+
+    function toggleSelectAll(checked) {
+      state.teachers.forEach(t => {
+        if (state.unit === 'ALL' || t.unit === state.unit) {
+          t.selected = checked;
+        }
+      });
+      saveStateToStorage();
+      renderGuruList();
+      renderPreview();
+    }
+
+    function clearAllTeachers() {
+      if (!confirm('Hapus semua data guru pada unit yang sedang dipilih?')) return;
+      if (state.unit === 'ALL') {
+        state.teachers = [];
+      } else {
+        state.teachers = state.teachers.filter(t => t.unit !== state.unit);
+      }
+      saveStateToStorage();
+      renderGuruList();
+      renderPreview();
+      pushToGoogleSheet(true);
+    }
+
+    // =========================================================================
+    // 7. MODAL TAMBAH / EDIT GURU
+    // =========================================================================
+    function openGuruModal(id = null) {
+      const modal = document.getElementById('guruModal');
+      const form = document.getElementById('guruForm');
+      form.reset();
+      document.getElementById('editGuruId').value = id || '';
+
+      if (id) {
+        const g = state.teachers.find(t => t.id === id);
+        if (!g) return;
+        document.getElementById('guruModalTitle').textContent = 'Edit Data Guru';
+        document.getElementById('fUnit').value = g.unit;
+        document.getElementById('fNama').value = g.nama;
+        document.getElementById('fTtl').value = g.ttl;
+        document.getElementById('fNuptk').value = g.nuptk;
+        document.getElementById('fPendidikan').value = g.pendidikan;
+        document.getElementById('fNoSkLama').value = g.noSkLama;
+        document.getElementById('fTglSkLama').value = g.tglSkLama;
+        document.getElementById('fTmtAwal').value = g.tmtAwal;
+        document.getElementById('fJabatan').value = g.jabatan;
+      } else {
+        document.getElementById('guruModalTitle').textContent = 'Tambah Data Guru Baru';
+        document.getElementById('fUnit').value = state.unit === 'ALL' ? 'SMPIT Sinergi Islamic Boarding School' : state.unit;
+        document.getElementById('fTmtAwal').value = state.tglSk;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuruModal() {
+      const modal = document.getElementById('guruModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveGuruForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editGuruId').value;
+      const payload = {
+        id: id || 'g_' + Date.now(),
+        unit: document.getElementById('fUnit').value,
+        nama: document.getElementById('fNama').value.trim(),
+        ttl: document.getElementById('fTtl').value.trim(),
+        nuptk: document.getElementById('fNuptk').value.trim() || '-',
+        pendidikan: document.getElementById('fPendidikan').value.trim(),
+        noSkLama: document.getElementById('fNoSkLama').value.trim(),
+        tglSkLama: document.getElementById('fTglSkLama').value.trim(),
+        tmtAwal: document.getElementById('fTmtAwal').value,
+        jabatan: document.getElementById('fJabatan').value.trim(),
+        selected: true
+      };
+
+      if (id) {
+        const idx = state.teachers.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          payload.selected = state.teachers[idx].selected;
+          state.teachers[idx] = payload;
+        }
+      } else {
+        state.teachers.push(payload);
+      }
+
+      saveStateToStorage();
+      renderGuruList();
+      renderPreview();
+      closeGuruModal();
+      showToast('Data guru berhasil disimpan.', 'success');
+      pushToGoogleSheet(true);
+    }
+
+    function deleteGuru(id) {
+      if (!confirm('Hapus data guru ini?')) return;
+      state.teachers = state.teachers.filter(t => t.id !== id);
+      saveStateToStorage();
+      renderGuruList();
+      renderPreview();
+      showToast('Data guru dihapus.', 'info');
+      pushToGoogleSheet(true);
+    }
+
+    // =========================================================================
+    // 8. RENDER PRATINJAU DOKUMEN A4 (KOP + SK + LAMPIRAN)
+    // =========================================================================
+    function buildKopSuratHtml() {
+      return `
+        <table style="width:100%; border-collapse:collapse; margin-bottom:2px;">
+          <tr>
+            <td style="width:36%; vertical-align:middle; padding-right:8px;">
+              ${getLogoSvgMarkup(205)}
+            </td>
+            <td style="width:64%; vertical-align:middle; text-align:center;">
+              <div style="font-size:16pt; font-weight:bold; color:#2E6B26; letter-spacing:0.3px; line-height:1.15;">
+                YAYASAN INSAN CITA NUSANTARA
+              </div>
+              <div style="font-size:9.2pt; line-height:1.25; color:#000; margin-top:2px;">
+                Akta Notaris H. Bambang Tristianto, SH, M.Kn, No : 03, Tanggal 04 Agustus 2023<br/>
+                Alamat : Jl. Bukit Pelangi RT.04/03 Desa Gunung Geulis Kec. Sukaraja<br/>
+                Kabupaten Bogor, Jawa Barat 16710 &nbsp;Telepon (0251) 8202206<br/>
+                SK Kemenkumham No : AHU-AH. 01.06-0040916
+              </div>
+            </td>
+          </tr>
+        </table>
+        <div class="kop-border"></div>
+      `;
+    }
+
+    function renderPreview() {
+      const container = document.getElementById('previewContainer');
+      const selectedTeachers = getSelectedTeachers();
+      const isDefinitif = state.jenisSk === 'DEFINITIF';
+      const unitTitle = getUnitDisplayName();
+      const tglSkIndo = formatIndoDate(state.tglSk);
+      const tglBerakhirIndo = formatIndoDate(state.tglBerakhir);
+
+      if (state.modeDok === 'PERORANGAN') {
+        if (selectedTeachers.length === 0) {
+          container.innerHTML = `<div class="a4-page flex items-center justify-center text-slate-400">Pilih minimal 1 guru di panel kiri untuk melihat pratinjau SK Perorangan.</div>`;
+          return;
+        }
+        container.innerHTML = selectedTeachers.map((g, index) => {
+          const mk = hitungMasaKerja(g.tmtAwal, state.tglSk).replace('
+', ' ');
+          const judulSk = isDefinitif
+            ? `PENGANGKATAN DEFINITIF GURU TETAP YAYASAN (GTY)<br/>PADA ${escapeHtml(g.unit.toUpperCase())}`
+            : `PENETAPAN PENGANGKATAN DAN PEMBAGIAN TUGAS<br/>GURU TETAP YAYASAN (GTY) TAHUN PELAJARAN ${escapeHtml(state.tahunPelajaran)}<br/>PADA ${escapeHtml(g.unit.toUpperCase())}`;
+
+          const rujukanSkLama = g.noSkLama
+            ? `<li>Surat Keputusan Pengurus Yayasan Insan Cita Nusantara Nomor: ${escapeHtml(g.noSkLama)} tanggal ${escapeHtml(g.tglSkLama || '-')} tentang Pengangkatan Guru Tetap Yayasan.</li>`
+            : '';
+
+          const diktumKeempat = isDefinitif
+            ? `Keputusan ini berlaku <b>sejak tanggal ditetapkan dan bersifat tetap (definitif)</b> sampai yang bersangkutan mencapai batas usia pensiun atau diberhentikan sesuai ketentuan Yayasan Insan Cita Nusantara, dengan ketentuan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.`
+            : `Surat Keputusan ini berlaku selama Tahun Pelajaran ${escapeHtml(state.tahunPelajaran)} terhitung mulai tanggal ${tglSkIndo} sampai dengan ${tglBerakhirIndo}, dengan ketentuan apabila di kemudian hari terdapat kekeliruan dalam penetapan ini akan diadakan perbaikan sebagaimana mestinya.`;
+
+          return `
+            <div class="a4-page">
+              ${buildKopSuratHtml()}
+              <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
+                <div style="font-size:11.5pt; text-decoration:underline;">SURAT KEPUTUSAN PENGURUS YAYASAN INSAN CITA NUSANTARA</div>
+                <div style="font-size:10.5pt;">Nomor : ${escapeHtml(state.noSk)}</div>
+                <div style="margin-top:8px; font-size:10.5pt;">TENTANG<br/>${judulSk}</div>
+              </div>
+
+              <div style="margin-bottom:6px;">Pengurus Yayasan Insan Cita Nusantara Kabupaten Bogor :</div>
+
+              <table style="width:100%; border-collapse:collapse; vertical-align:top;">
+                <tr>
+                  <td style="width:18%; font-weight:bold; vertical-align:top; padding-bottom:6px;">Menimbang</td>
+                  <td style="width:3%; vertical-align:top;">:</td>
+                  <td style="width:79%; text-align:justify; padding-bottom:6px;">
+                    <ol style="margin:0; padding-left:18px;">
+                      <li>Bahwa dalam rangka menjamin kelancaran proses belajar mengajar dan peningkatan mutu pendidikan pada ${escapeHtml(g.unit)} di bawah naungan Yayasan Insan Cita Nusantara, dipandang perlu menetapkan status kepegawaian Guru Tetap Yayasan (GTY);</li>
+                      <li>Bahwa saudara yang namanya tercantum dalam Surat Keputusan ini dipandang cakap, memenuhi syarat kualifikasi akademik, dan layak untuk ditetapkan sebagai Guru Tetap Yayasan (GTY).</li>
+                    </ol>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-weight:bold; vertical-align:top; padding-bottom:6px;">Mengingat</td>
+                  <td style="vertical-align:top;">:</td>
+                  <td style="text-align:justify; padding-bottom:6px;">
+                    <ol style="margin:0; padding-left:18px;">
+                      <li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;</li>
+                      <li>Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;</li>
+                      <li>Akta Notaris Pendirian Yayasan Insan Cita Nusantara oleh Notaris H. Bambang Tristianto, SH, M.Kn, Nomor 03 Tanggal 04 Agustus 2023 dan SK Kemenkumham Nomor: AHU-AH.01.06-0040916;</li>
+                      <li>Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) Yayasan Insan Cita Nusantara;</li>
+                      ${rujukanSkLama}
+                    </ol>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-weight:bold; vertical-align:top; padding-bottom:6px;">Memperhatikan</td>
+                  <td style="vertical-align:top;">:</td>
+                  <td style="text-align:justify; padding-bottom:6px;">
+                    Hasil Rapat Pengurus Yayasan Insan Cita Nusantara tanggal ${escapeHtml(state.tglRapat)} dan Usulan Kepala ${escapeHtml(g.unit)}.
+                  </td>
+                </tr>
+              </table>
+
+              <div style="text-align:center; font-weight:bold; margin:8px 0 6px 0; font-size:11.5pt;">MEMUTUSKAN</div>
+              <div style="font-weight:bold; margin-bottom:4px;">Menetapkan :</div>
+
+              <table style="width:100%; border-collapse:collapse; vertical-align:top;">
+                <tr>
+                  <td style="width:16%; font-weight:bold; vertical-align:top; padding-bottom:6px;">Pertama</td>
+                  <td style="width:3%; vertical-align:top;">:</td>
+                  <td style="width:81%; text-align:justify; padding-bottom:6px;">
+                    Mengangkat ${isDefinitif ? 'secara <b>Definitif</b>' : 'kembali'} sebagai <b>Guru Tetap Yayasan (GTY)</b> pada ${escapeHtml(g.unit)} kepada:
+                    <table style="width:100%; margin-top:4px; margin-bottom:4px; border-collapse:collapse;">
+                      <tr><td style="width:34%;">Nama Lengkap</td><td style="width:3%;">:</td><td><b>${escapeHtml(g.nama)}</b></td></tr>
+                      <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${escapeHtml(g.ttl)}</td></tr>
+                      <tr><td>NUPTK / NPK</td><td>:</td><td>${escapeHtml(g.nuptk)}</td></tr>
+                      <tr><td>Pendidikan Terakhir</td><td>:</td><td>${escapeHtml(g.pendidikan)}</td></tr>
+                      <tr><td>Status Kepegawaian</td><td>:</td><td>${isDefinitif ? 'Guru Tetap Yayasan (GTY) Definitif' : 'Guru Tetap Yayasan (GTY)'}</td></tr>
+                      <tr><td>TMT Awal GTY</td><td>:</td><td><b>${formatIndoDate(g.tmtAwal)}</b> (Masa Kerja: ${mk})</td></tr>
+                      <tr><td>Jabatan / Tugas Mengajar</td><td>:</td><td>${escapeHtml(g.jabatan)}</td></tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-weight:bold; vertical-align:top; padding-bottom:6px;">Kedua</td>
+                  <td style="vertical-align:top;">:</td>
+                  <td style="text-align:justify; padding-bottom:6px;">Kepada yang bersangkutan diberikan gaji pokok dan tunjangan setiap bulan sesuai jenjang masa kerja serta kemampuan keuangan Yayasan Insan Cita Nusantara;</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:bold; vertical-align:top; padding-bottom:6px;">Ketiga</td>
+                  <td style="vertical-align:top;">:</td>
+                  <td style="text-align:justify; padding-bottom:6px;">${diktumKeempat}</td>
+                </tr>
+              </table>
+
+              <table style="width:100%; margin-top:14px;">
+                <tr>
+                  <td style="width:56%; vertical-align:bottom; font-size:9pt;">
+                    <b>Tembusan disampaikan kepada Yth. :</b><br/>
+                    1. Kepala Dinas Pendidikan Kabupaten Bogor<br/>
+                    2. Kepala ${escapeHtml(g.unit)}<br/>
+                    3. Yang bersangkutan untuk dilaksanakan<br/>
+                    4. Arsip
+                  </td>
+                  <td style="width:44%; vertical-align:top;">
+                    Ditetapkan di : Sukaraja, Kab. Bogor<br/>
+                    Pada Tanggal : ${tglSkIndo}<br/><br/>
+                    Pengurus Yayasan Insan Cita Nusantara<br/>
+                    Ketua Yayasan,<br/><br/><br/><br/>
+                    <b><u>${escapeHtml(state.ketua)}</u></b>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // MODE KOLEKTIF (HALAMAN 1 PORTRAIT + HALAMAN 2 LANDSCAPE LAMPIRAN)
+      const judulKolektif = isDefinitif
+        ? `PENGANGKATAN DEFINITIF GURU TETAP YAYASAN (GTY)<br/>PADA ${unitTitle}`
+        : `PENETAPAN PENGANGKATAN DAN PEMBAGIAN TUGAS<br/>GURU TETAP YAYASAN (GTY) TAHUN PELAJARAN ${escapeHtml(state.tahunPelajaran)}<br/>PADA ${unitTitle}`;
+
+      const diktumKeempatKolektif = isDefinitif
+        ? `Surat Keputusan ini berlaku <b>sejak tanggal ditetapkan dan bersifat tetap (definitif)</b> sampai masing-masing yang bersangkutan mencapai batas usia pensiun atau diberhentikan sesuai ketentuan Yayasan Insan Cita Nusantara, dengan ketentuan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.`
+        : `Surat Keputusan ini berlaku selama Tahun Pelajaran ${escapeHtml(state.tahunPelajaran)} terhitung mulai tanggal ${tglSkIndo} sampai dengan ${tglBerakhirIndo}, dengan ketentuan apabila di kemudian hari terdapat kekeliruan dalam penetapan ini akan diadakan perbaikan sebagaimana mestinya.`;
+
+      const rowsHtml = selectedTeachers.length === 0
+        ? `<tr><td colspan="8" style="text-align:center; padding:16px; color:#666;">Belum ada guru yang dicentang pada unit ini.</td></tr>`
+        : selectedTeachers.map((g, idx) => {
+            const mk = hitungMasaKerja(g.tmtAwal, state.tglSk).replace(/
+/g, '<br/>');
+            const skAwalText = g.noSkLama
+              ? `${escapeHtml(g.noSkLama)}<br/><span style="font-size:8.5pt;">Tgl. ${escapeHtml(g.tglSkLama || '-')}</span>`
+              : `<span style="font-style:italic;">Sesuai SK Induk Ini</span>`;
+            const unitInfo = state.unit === 'ALL'
+              ? `<br/><span style="font-size:8pt; color:#2E6B26;"><b>[${escapeHtml(g.unit)}]</b></span>`
+              : '';
+            return `
+              <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td><b>${escapeHtml(g.nama)}</b><br/><span style="font-size:8.8pt;">${escapeHtml(g.ttl)}</span>${unitInfo}</td>
+                <td style="text-align:center;">${escapeHtml(g.nuptk)}</td>
+                <td>${escapeHtml(g.pendidikan)}</td>
+                <td>${skAwalText}</td>
+                <td style="text-align:center;">${formatShortDate(g.tmtAwal)}</td>
+                <td style="text-align:center;">${mk}</td>
+                <td>${escapeHtml(g.jabatan)}</td>
+              </tr>
+            `;
+          }).join('');
+
+      container.innerHTML = `
+        <!-- HALAMAN 1: BATANG TUBUH SK -->
+        <div class="a4-page">
+          ${buildKopSuratHtml()}
+
+          <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
+            <div style="font-size:11.5pt; text-decoration:underline;">SURAT KEPUTUSAN PENGURUS YAYASAN INSAN CITA NUSANTARA</div>
+            <div style="font-size:10.5pt;">Nomor : ${escapeHtml(state.noSk)}</div>
+            <div style="margin-top:8px; font-size:10.5pt;">TENTANG<br/>${judulKolektif}</div>
+          </div>
+
+          <div style="margin-bottom:6px;">Pengurus Yayasan Insan Cita Nusantara Kabupaten Bogor :</div>
+
+          <table style="width:100%; border-collapse:collapse; vertical-align:top;">
+            <tr>
+              <td style="width:18%; font-weight:bold; vertical-align:top; padding-bottom:6px;">Menimbang</td>
+              <td style="width:3%; vertical-align:top;">:</td>
+              <td style="width:79%; text-align:justify; padding-bottom:6px;">
+                <ol style="margin:0; padding-left:18px;">
+                  <li>Bahwa dalam rangka menjamin kelancaran proses belajar mengajar dan peningkatan mutu pendidikan di lingkungan Yayasan Insan Cita Nusantara, dipandang perlu menetapkan ${isDefinitif ? 'pengangkatan definitif' : 'penugasan dan penyesuaian masa kerja'} Guru Tetap Yayasan (GTY);</li>
+                  <li>Bahwa nama-nama yang tercantum dalam lampiran Surat Keputusan ini dipandang cakap, memenuhi syarat kualifikasi akademik, serta layak untuk ditetapkan sebagai Guru Tetap Yayasan (GTY).</li>
+                </ol>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; vertical-align:top; padding-bottom:6px;">Mengingat</td>
+              <td style="vertical-align:top;">:</td>
+              <td style="text-align:justify; padding-bottom:6px;">
+                <ol style="margin:0; padding-left:18px;">
+                  <li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;</li>
+                  <li>Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;</li>
+                  <li>Peraturan Menteri Pendidikan Dasar dan Menengah terkait Standar Pengelolaan Pendidikan dan Pendataan Pokok Pendidikan (Dapodik);</li>
+                  <li>Akta Notaris Pendirian Yayasan Insan Cita Nusantara oleh Notaris H. Bambang Tristianto, SH, M.Kn, Nomor 03 Tanggal 04 Agustus 2023;</li>
+                  <li>Keputusan Menteri Hukum dan Hak Asasi Manusia RI Nomor: AHU-AH.01.06-0040916;</li>
+                  <li>Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) Yayasan Insan Cita Nusantara;</li>
+                  <li>Surat Keputusan Pengurus Yayasan Insan Cita Nusantara tentang Pengangkatan Guru Tetap Yayasan (GTY) masing-masing guru pada tahun-tahun sebelumnya.</li>
+                </ol>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; vertical-align:top; padding-bottom:6px;">Memperhatikan</td>
+              <td style="vertical-align:top;">:</td>
+              <td style="text-align:justify; padding-bottom:6px;">
+                <ol style="margin:0; padding-left:18px;">
+                  <li>Hasil Rapat Pengurus Yayasan Insan Cita Nusantara tanggal ${escapeHtml(state.tglRapat)};</li>
+                  <li>Usulan Kepala Unit Sekolah di bawah naungan Yayasan Insan Cita Nusantara perihal Pengajuan SK Guru Tetap Yayasan.</li>
+                </ol>
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align:center; font-weight:bold; margin:8px 0 6px 0; font-size:11.5pt;">MEMUTUSKAN</div>
+          <div style="font-weight:bold; margin-bottom:4px;">Menetapkan :</div>
+
+          <table style="width:100%; border-collapse:collapse; vertical-align:top;">
+            <tr>
+              <td style="width:16%; font-weight:bold; vertical-align:top; padding-bottom:5px;">Pertama</td>
+              <td style="width:3%; vertical-align:top;">:</td>
+              <td style="width:81%; text-align:justify; padding-bottom:5px;">
+                Menetapkan nama-nama yang tercantum dalam Lampiran Surat Keputusan ini ${isDefinitif ? 'secara <b>Definitif</b> ' : ''}sebagai <b>Guru Tetap Yayasan (GTY)</b> pada ${unitTitle} beserta jabatan, tugas mengajar, TMT awal pengangkatan, dan masa kerja keseluruhannya;
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; vertical-align:top; padding-bottom:5px;">Kedua</td>
+              <td style="vertical-align:top;">:</td>
+              <td style="text-align:justify; padding-bottom:5px;">
+                Kepada masing-masing Guru Tetap Yayasan (GTY) sebagaimana dimaksud pada diktum Pertama diberikan gaji pokok dan tunjangan setiap bulan sesuai jenjang masa kerja serta kemampuan keuangan Yayasan Insan Cita Nusantara;
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; vertical-align:top; padding-bottom:5px;">Ketiga</td>
+              <td style="vertical-align:top;">:</td>
+              <td style="text-align:justify; padding-bottom:5px;">
+                Segala biaya yang timbul akibat dikeluarkannya Surat Keputusan ini dibebankan pada Anggaran Pendapatan dan Belanja Yayasan Insan Cita Nusantara;
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; vertical-align:top; padding-bottom:5px;">Keempat</td>
+              <td style="vertical-align:top;">:</td>
+              <td style="text-align:justify; padding-bottom:5px;">
+                ${diktumKeempatKolektif}
+              </td>
+            </tr>
+          </table>
+
+          <table style="width:100%; margin-top:12px;">
+            <tr>
+              <td style="width:56%; vertical-align:bottom; font-size:9pt;">
+                <b>Tembusan disampaikan kepada Yth. :</b><br/>
+                1. Kepala Dinas Pendidikan Kabupaten Bogor<br/>
+                2. Kepala Unit Sekolah Terkait<br/>
+                3. Masing-masing yang bersangkutan untuk dilaksanakan<br/>
+                4. Arsip
+              </td>
+              <td style="width:44%; vertical-align:top;">
+                Ditetapkan di : Sukaraja, Kab. Bogor<br/>
+                Pada Tanggal : ${tglSkIndo}<br/><br/>
+                Pengurus Yayasan Insan Cita Nusantara<br/>
+                Ketua Yayasan,<br/><br/><br/><br/>
+                <b><u>${escapeHtml(state.ketua)}</u></b>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- HALAMAN 2: LAMPIRAN DAFTAR GURU (LANDSCAPE) -->
+        <div class="a4-landscape">
+          <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:9.2pt;">
+            <tr>
+              <td style="width:46%;"></td>
+              <td style="width:54%; vertical-align:top;">
+                <b>LAMPIRAN : SURAT KEPUTUSAN PENGURUS YAYASAN INSAN CITA NUSANTARA</b><br/>
+                Nomor &nbsp;&nbsp;&nbsp;: ${escapeHtml(state.noSk)}<br/>
+                Tanggal &nbsp;: ${tglSkIndo}<br/>
+                Tentang &nbsp;: ${isDefinitif ? 'Pengangkatan Definitif Guru Tetap Yayasan (GTY)' : 'Penetapan Pengangkatan & Pembagian Tugas GTY TP ' + escapeHtml(state.tahunPelajaran)}
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align:center; font-weight:bold; font-size:10.5pt; margin-bottom:8px;">
+            DAFTAR NAMA GURU TETAP YAYASAN (GTY) ${isDefinitif ? 'DEFINITIF' : ''}<br/>
+            ${unitTitle} ${isDefinitif ? '' : '– TAHUN PELAJARAN ' + escapeHtml(state.tahunPelajaran)}
+          </div>
+
+          <table class="sk-table" style="font-size:9pt;">
+            <thead>
+              <tr>
+                <th style="width:4%;">No</th>
+                <th style="width:21%;">Nama Lengkap & Gelar /<br/>Tempat, Tgl Lahir</th>
+                <th style="width:12%;">NUPTK / NPK</th>
+                <th style="width:12%;">Pendidikan<br/>Terakhir</th>
+                <th style="width:16%;">Nomor & Tanggal<br/>SK GTY Pertama</th>
+                <th style="width:9%;">TMT Awal<br/>GTY</th>
+                <th style="width:9%;">Masa Kerja<br/>Keseluruhan</th>
+                <th style="width:17%;">Tugas Mengajar /<br/>Jabatan Tambahan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <table style="width:100%; margin-top:12px; font-size:9.5pt;">
+            <tr>
+              <td style="width:65%;"></td>
+              <td style="width:35%; vertical-align:top;">
+                Ditetapkan di : Sukaraja, Kab. Bogor<br/>
+                Pada Tanggal : ${tglSkIndo}<br/><br/>
+                Pengurus Yayasan Insan Cita Nusantara<br/>
+                Ketua Yayasan,<br/><br/><br/><br/>
+                <b><u>${escapeHtml(state.ketua)}</u></b>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. EKSPOR KE MICROSOFT WORD (.DOCX)
+    // =========================================================================
+    async function exportToWord() {
+      if (typeof docx === 'undefined') {
+        showToast('Library Word belum siap. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      const selectedTeachers = getSelectedTeachers();
+      if (selectedTeachers.length === 0) {
+        showToast('Pilih minimal 1 guru terlebih dahulu.', 'error');
+        return;
+      }
+
+      showToast('Menyiapkan file Microsoft Word (.docx)...', 'info');
+
+      try {
+        const {
+          Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+          WidthType, AlignmentType, BorderStyle, VerticalAlign, PageOrientation, ImageRun
+        } = docx;
+
+        const logoBase64 = await getLogoPngBase64();
+        const isDefinitif = state.jenisSk === 'DEFINITIF';
+        const unitTitle = getUnitDisplayName();
+        const tglSkIndo = formatIndoDate(state.tglSk);
+        const tglBerakhirIndo = formatIndoDate(state.tglBerakhir);
+
+        const noBorder = {
+          top: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+          bottom: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+          left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+          right: { style: BorderStyle.NONE, size: 0, color: 'auto' }
+        };
+
+        function createKopTable() {
+          const leftChildren = [];
+          if (logoBase64) {
+            const binaryString = atob(logoBase64);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+              bytes[i] = binaryString.charCodeAt(i);
+            }
+            leftChildren.push(
+              new Paragraph({
+                children: [
+                  new ImageRun({
+                    data: bytes,
+                    transformation: { width: 195, height: 66 }
+                  })
+                ]
+              })
+            );
+          } else {
+            leftChildren.push(new Paragraph({ children: [new TextRun({ text: 'YAYASAN INSAN CITA NUSANTARA', bold: true })] }));
+          }
+
+          return [
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: noBorder,
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 36, type: WidthType.PERCENTAGE },
+                      borders: noBorder,
+                      verticalAlign: VerticalAlign.CENTER,
+                      children: leftChildren
+                    }),
+                    new TableCell({
+                      width: { size: 64, type: WidthType.PERCENTAGE },
+                      borders: noBorder,
+                      verticalAlign: VerticalAlign.CENTER,
+                      children: [
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { after: 40 },
+                          children: [
+                            new TextRun({
+                              text: 'YAYASAN INSAN CITA NUSANTARA',
+                              bold: true,
+                              size: 30,
+                              color: '2E6B26',
+                              font: 'Times New Roman'
+                            })
+                          ]
+                        }),
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { after: 20, line: 240 },
+                          children: [
+                            new TextRun({
+                              text: 'Akta Notaris H. Bambang Tristianto, SH, M.Kn, No : 03, Tanggal 04 Agustus 2023',
+                              size: 18,
+                              font: 'Times New Roman'
+                            })
+                          ]
+                        }),
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { after: 20, line: 240 },
+                          children: [
+                            new TextRun({
+                              text: 'Alamat : Jl. Bukit Pelangi RT.04/03 Desa Gunung Geulis Kec. Sukaraja',
+                              size: 18,
+                              font: 'Times New Roman'
+                            })
+                          ]
+                        }),
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { after: 20, line: 240 },
+                          children: [
+                            new TextRun({
+                              text: 'Kabupaten Bogor, Jawa Barat 16710  Telepon (0251) 8202206',
+                              size: 18,
+                              font: 'Times New Roman'
+                            })
+                          ]
+                        }),
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { after: 40, line: 240 },
+                          children: [
+                            new TextRun({
+                              text: 'SK Kemenkumham No : AHU-AH. 01.06-0040916',
+                              size: 18,
+                              font: 'Times New Roman'
+                            })
+                          ]
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+            new Paragraph({
+              spacing: { before: 40, after: 160 },
+              border: {
+                bottom: { style: BorderStyle.DOUBLE, size: 18, color: '000000' }
+              },
+              children: []
+            })
+          ];
+        }
+
+        function makeKeyValueRow(label, items) {
+          const itemParagraphs = items.map((txt, idx) =>
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { after: 50, line: 260 },
+              indent: { left: 280, hanging: 280 },
+              children: [
+                new TextRun({ text: `${idx + 1}.	${txt}`, size: 22, font: 'Times New Roman' })
+              ]
+            })
+          );
+          return new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 19, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                children: [new Paragraph({ children: [new TextRun({ text: label, bold: true, size: 22, font: 'Times New Roman' })] })]
+              }),
+              new TableCell({
+                width: { size: 3, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                children: [new Paragraph({ children: [new TextRun({ text: ':', size: 22, font: 'Times New Roman' })] })]
+              }),
+              new TableCell({
+                width: { size: 78, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                children: itemParagraphs
+              })
+            ]
+          });
+        }
+
+        const sections = [];
+
+        if (state.modeDok === 'KOLEKTIF') {
+          const diktum4Text = isDefinitif
+            ? `Surat Keputusan ini berlaku sejak tanggal ditetapkan dan bersifat tetap (definitif) sampai masing-masing yang bersangkutan mencapai batas usia pensiun atau diberhentikan sesuai ketentuan Yayasan Insan Cita Nusantara, dengan ketentuan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.`
+            : `Surat Keputusan ini berlaku selama Tahun Pelajaran ${state.tahunPelajaran} terhitung mulai tanggal ${tglSkIndo} sampai dengan ${tglBerakhirIndo}, dengan ketentuan apabila di kemudian hari terdapat kekeliruan dalam penetapan ini akan diadakan perbaikan sebagaimana mestinya.`;
+
+          // Section 1: Portrait Batang Tubuh
+          sections.push({
+            properties: {
+              page: {
+                margin: { top: 850, bottom: 850, left: 1000, right: 1000 }
+              }
+            },
+            children: [
+              ...createKopTable(),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 40 },
+                children: [new TextRun({ text: 'SURAT KEPUTUSAN PENGURUS YAYASAN INSAN CITA NUSANTARA', bold: true, underline: {}, size: 24, font: 'Times New Roman' })]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 120 },
+                children: [new TextRun({ text: `Nomor : ${state.noSk}`, bold: true, size: 22, font: 'Times New Roman' })]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 30 },
+                children: [new TextRun({ text: 'TENTANG', bold: true, size: 22, font: 'Times New Roman' })]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 30 },
+                children: [
+                  new TextRun({
+                    text: isDefinitif
+                      ? 'PENGANGKATAN DEFINITIF GURU TETAP YAYASAN (GTY)'
+                      : `PENETAPAN PENGANGKATAN DAN PEMBAGIAN TUGAS GURU TETAP YAYASAN (GTY) TAHUN PELAJARAN ${state.tahunPelajaran}`,
+                    bold: true,
+                    size: 22,
+                    font: 'Times New Roman'
+                  })
+                ]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 140 },
+                children: [new TextRun({ text: `PADA ${unitTitle}`, bold: true, size: 22, font: 'Times New Roman' })]
+              }),
+              new Paragraph({
+                spacing: { after: 80 },
+                children: [new TextRun({ text: 'Pengurus Yayasan Insan Cita Nusantara Kabupaten Bogor :', size: 22, font: 'Times New Roman' })]
+              }),
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                rows: [
+                  makeKeyValueRow('Menimbang', [
+                    'Bahwa dalam rangka menjamin kelancaran proses belajar mengajar dan peningkatan mutu pendidikan di lingkungan Yayasan Insan Cita Nusantara, dipandang perlu menetapkan penugasan dan penyesuaian masa kerja Guru Tetap Yayasan (GTY);',
+                    'Bahwa nama-nama yang tercantum dalam lampiran Surat Keputusan ini dipandang cakap, memenuhi syarat kualifikasi akademik, serta layak untuk ditetapkan sebagai Guru Tetap Yayasan (GTY).'
+                  ]),
+                  makeKeyValueRow('Mengingat', [
+                    'Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;',
+                    'Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;',
+                    'Peraturan Menteri Pendidikan Dasar dan Menengah terkait Standar Pengelolaan Pendidikan dan Pendataan Pokok Pendidikan (Dapodik);',
+                    'Akta Notaris Pendirian Yayasan Insan Cita Nusantara oleh Notaris H. Bambang Tristianto, SH, M.Kn, Nomor 03 Tanggal 04 Agustus 2023;',
+                    'Keputusan Menteri Hukum dan Hak Asasi Manusia RI Nomor: AHU-AH.01.06-0040916;',
+                    'Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) Yayasan Insan Cita Nusantara;',
+                    'Surat Keputusan Pengurus Yayasan Insan Cita Nusantara tentang Pengangkatan Guru Tetap Yayasan (GTY) masing-masing guru pada tahun-tahun sebelumnya.'
+                  ]),
+                  makeKeyValueRow('Memperhatikan', [
+                    `Hasil Rapat Pengurus Yayasan Insan Cita Nusantara tanggal ${state.tglRapat};`,
+                    'Usulan Kepala Unit Sekolah di bawah naungan Yayasan Insan Cita Nusantara perihal Pengajuan SK Guru Tetap Yayasan.'
+                  ])
+                ]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 140, after: 100 },
+                children: [new TextRun({ text: 'MEMUTUSKAN', bold: true, size: 24, font: 'Times New Roman' })]
+              }),
+              new Paragraph({
+                spacing: { after: 60 },
+                children: [new TextRun({ text: 'Menetapkan :', bold: true, size: 22, font: 'Times New Roman' })]
+              }),
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                rows: [
+                  ['Pertama', `Menetapkan nama-nama yang tercantum dalam Lampiran Surat Keputusan ini sebagai Guru Tetap Yayasan (GTY) pada ${unitTitle} beserta jabatan, tugas mengajar, TMT awal pengangkatan, dan masa kerja keseluruhannya;`],
+                  ['Kedua', 'Kepada masing-masing Guru Tetap Yayasan (GTY) sebagaimana dimaksud pada diktum Pertama diberikan gaji pokok dan tunjangan setiap bulan sesuai jenjang masa kerja serta kemampuan keuangan Yayasan Insan Cita Nusantara;'],
+                  ['Ketiga', 'Segala biaya yang timbul akibat dikeluarkannya Surat Keputusan ini dibebankan pada Anggaran Pendapatan dan Belanja Yayasan Insan Cita Nusantara;'],
+                  ['Keempat', diktum4Text]
+                ].map(([lbl, desc]) =>
+                  new TableRow({
+                    children: [
+                      new TableCell({
+                        width: { size: 16, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        children: [new Paragraph({ children: [new TextRun({ text: lbl, bold: true, size: 22, font: 'Times New Roman' })] })]
+                      }),
+                      new TableCell({
+                        width: { size: 3, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        children: [new Paragraph({ children: [new TextRun({ text: ':', size: 22, font: 'Times New Roman' })] })]
+                      }),
+                      new TableCell({
+                        width: { size: 81, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        children: [
+                          new Paragraph({
+                            alignment: AlignmentType.JUSTIFIED,
+                            spacing: { after: 60, line: 260 },
+                            children: [new TextRun({ text: desc, size: 22, font: 'Times New Roman' })]
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                )
+              }),
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                rows: [
+                  new TableRow({
+                    children: [
+                      new TableCell({
+                        width: { size: 56, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        verticalAlign: VerticalAlign.BOTTOM,
+                        children: [
+                          new Paragraph({ spacing: { before: 180 }, children: [new TextRun({ text: 'Tembusan disampaikan kepada Yth. :', bold: true, size: 18, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: '1. Kepala Dinas Pendidikan Kabupaten Bogor', size: 18, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: '2. Kepala Unit Sekolah Terkait', size: 18, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: '3. Masing-masing yang bersangkutan untuk dilaksanakan', size: 18, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: '4. Arsip', size: 18, font: 'Times New Roman' })] })
+                        ]
+                      }),
+                      new TableCell({
+                        width: { size: 44, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        children: [
+                          new Paragraph({ spacing: { before: 160 }, children: [new TextRun({ text: 'Ditetapkan di : Sukaraja, Kab. Bogor', size: 22, font: 'Times New Roman' })] }),
+                          new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: `Pada Tanggal : ${tglSkIndo}`, size: 22, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: 'Pengurus Yayasan Insan Cita Nusantara', size: 22, font: 'Times New Roman' })] }),
+                          new Paragraph({ spacing: { after: 650 }, children: [new TextRun({ text: 'Ketua Yayasan,', size: 22, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: state.ketua, bold: true, underline: {}, size: 22, font: 'Times New Roman' })] })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          });
+
+          // Section 2: Landscape Lampiran Kolektif
+          const tableHeaderCells = [
+            'No', 'Nama Lengkap & Gelar /
+Tempat, Tgl Lahir', 'NUPTK / NPK', 'Pendidikan
+Terakhir',
+            'Nomor & Tanggal
+SK GTY Pertama', 'TMT Awal
+GTY', 'Masa Kerja
+Keseluruhan', 'Tugas Mengajar /
+Jabatan Tambahan'
+          ].map(h =>
+            new TableCell({
+              shading: { fill: '2E6B26' },
+              verticalAlign: VerticalAlign.CENTER,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: h, bold: true, color: 'FFFFFF', size: 19, font: 'Times New Roman' })]
+                })
+              ]
+            })
+          );
+
+          const dataRows = selectedTeachers.map((g, idx) => {
+            const mk = hitungMasaKerja(g.tmtAwal, state.tglSk);
+            const skLamaStr = g.noSkLama ? `${g.noSkLama}
+Tgl. ${g.tglSkLama || '-'}` : 'Sesuai SK Induk Ini';
+            const fillHex = idx % 2 === 1 ? 'F4F8F4' : 'FFFFFF';
+            const vals = [
+              String(idx + 1),
+              `${g.nama}
+${g.ttl}`,
+              g.nuptk,
+              g.pendidikan,
+              skLamaStr,
+              formatShortDate(g.tmtAwal),
+              mk,
+              g.jabatan
+            ];
+            return new TableRow({
+              cantSplit: true,
+              children: vals.map((v, cIdx) =>
+                new TableCell({
+                  shading: { fill: fillHex },
+                  verticalAlign: VerticalAlign.CENTER,
+                  children: v.split('
+').map((line, lIdx) =>
+                    new Paragraph({
+                      alignment: [0, 2, 5, 6].includes(cIdx) ? AlignmentType.CENTER : AlignmentType.LEFT,
+                      children: [
+                        new TextRun({
+                          text: line,
+                          bold: cIdx === 1 && lIdx === 0,
+                          size: 19,
+                          font: 'Times New Roman'
+                        })
+                      ]
+                    })
+                  )
+                })
+              )
+            });
+          });
+
+          sections.push({
+            properties: {
+              page: {
+                size: { orientation: PageOrientation.LANDSCAPE },
+                margin: { top: 750, bottom: 750, left: 750, right: 750 }
+              }
+            },
+            children: [
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                rows: [
+                  new TableRow({
+                    children: [
+                      new TableCell({ width: { size: 46, type: WidthType.PERCENTAGE }, borders: noBorder, children: [] }),
+                      new TableCell({
+                        width: { size: 54, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: 'LAMPIRAN : SURAT KEPUTUSAN PENGURUS YAYASAN INSAN CITA NUSANTARA', bold: true, size: 19, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: `Nomor   : ${state.noSk}`, size: 19, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: `Tanggal : ${tglSkIndo}`, size: 19, font: 'Times New Roman' })] }),
+                          new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: `Tentang : ${isDefinitif ? 'Pengangkatan Definitif Guru Tetap Yayasan (GTY)' : 'Penetapan Pengangkatan & Pembagian Tugas GTY TP ' + state.tahunPelajaran}`, size: 19, font: 'Times New Roman' })] })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 120 },
+                children: [
+                  new TextRun({
+                    text: `DAFTAR NAMA GURU TETAP YAYASAN (GTY) – ${unitTitle}`,
+                    bold: true,
+                    size: 22,
+                    font: 'Times New Roman'
+                  })
+                ]
+              }),
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                rows: [
+                  new TableRow({ tableHeader: true, children: tableHeaderCells }),
+                  ...dataRows
+                ]
+              }),
+              new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                rows: [
+                  new TableRow({
+                    children: [
+                      new TableCell({ width: { size: 65, type: WidthType.PERCENTAGE }, borders: noBorder, children: [] }),
+                      new TableCell({
+                        width: { size: 35, type: WidthType.PERCENTAGE },
+                        borders: noBorder,
+                        children: [
+                          new Paragraph({ spacing: { before: 180 }, children: [new TextRun({ text: 'Ditetapkan di : Sukaraja, Kab. Bogor', size: 20, font: 'Times New Roman' })] }),
+                          new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text: `Pada Tanggal : ${tglSkIndo}`, size: 20, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: 'Pengurus Yayasan Insan Cita Nusantara', size: 20, font: 'Times New Roman' })] }),
+                          new Paragraph({ spacing: { after: 600 }, children: [new TextRun({ text: 'Ketua Yayasan,', size: 20, font: 'Times New Roman' })] }),
+                          new Paragraph({ children: [new TextRun({ text: state.ketua, bold: true, underline: {}, size: 20, font: 'Times New Roman' })] })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          });
+        } else {
+          // Mode Perorangan
+          selectedTeachers.forEach((g) => {
+            const mk = hitungMasaKerja(g.tmtAwal, state.tglSk).replace('
+', ' ');
+            const diktumAkhir = isDefinitif
+              ? `Keputusan ini berlaku sejak tanggal ditetapkan dan bersifat tetap (definitif) sampai yang bersangkutan mencapai batas usia pensiun atau diberhentikan sesuai ketentuan Yayasan Insan Cita Nusantara.`
+              : `Surat Keputusan ini berlaku selama Tahun Pelajaran ${state.tahunPelajaran} terhitung mulai tanggal ${tglSkIndo} sampai dengan ${tglBerakhirIndo}.`;
+
+            sections.push({
+              properties: {
+                page: { margin: { top: 850, bottom: 850, left: 1000, right: 1000 } }
+              },
+              children: [
+                ...createKopTable(),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: 'SURAT KEPUTUSAN PENGURUS YAYASAN INSAN CITA NUSANTARA', bold: true, underline: {}, size: 24, font: 'Times New Roman' })]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  spacing: { after: 120 },
+                  children: [new TextRun({ text: `Nomor : ${state.noSk}`, bold: true, size: 22, font: 'Times New Roman' })]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  spacing: { after: 140 },
+                  children: [new TextRun({ text: `TENTANG PENGANGKATAN ${isDefinitif ? 'DEFINITIF ' : ''}GURU TETAP YAYASAN (GTY) PADA ${g.unit.toUpperCase()}`, bold: true, size: 22, font: 'Times New Roman' })]
+                }),
+                new Paragraph({
+                  spacing: { after: 80 },
+                  children: [new TextRun({ text: `Mengangkat sebagai Guru Tetap Yayasan (GTY) pada ${g.unit} kepada:`, size: 22, font: 'Times New Roman' })]
+                }),
+                new Paragraph({ children: [new TextRun({ text: `Nama Lengkap : ${g.nama}`, bold: true, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ children: [new TextRun({ text: `Tempat, Tgl Lahir : ${g.ttl}`, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ children: [new TextRun({ text: `NUPTK / NPK : ${g.nuptk}`, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ children: [new TextRun({ text: `Pendidikan Terakhir : ${g.pendidikan}`, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ children: [new TextRun({ text: `TMT Awal GTY : ${formatIndoDate(g.tmtAwal)} (Masa Kerja: ${mk})`, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: `Tugas / Jabatan : ${g.jabatan}`, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ spacing: { after: 200 }, children: [new TextRun({ text: diktumAkhir, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: `Sukaraja, Kab. Bogor, ${tglSkIndo}`, size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { after: 600 }, children: [new TextRun({ text: 'Ketua Yayasan Insan Cita Nusantara,', size: 22, font: 'Times New Roman' })] }),
+                new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: state.ketua, bold: true, underline: {}, size: 22, font: 'Times New Roman' })] })
+              ]
+            });
+          });
+        }
+
+        const doc = new Document({ sections });
+        const blob = await Packer.toBlob(doc);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `SK_${state.jenisSk}_YICN_${state.tahunPelajaran.replace('/', '-')}.docx`;
+        a.click();
+        showToast('File Word (.docx) berhasil diunduh!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor Word: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 10. EKSPOR KE PDF / CETAK
+    // =========================================================================
+    function exportToPDF() {
+      const selectedTeachers = getSelectedTeachers();
+      if (selectedTeachers.length === 0) {
+        showToast('Pilih minimal 1 guru terlebih dahulu.', 'error');
+        return;
+      }
+      window.print();
+    }
+
+    // =========================================================================
+    // 11. TEMPLATE & IMPOR EXCEL / CSV
+    // =========================================================================
+    function downloadExcelTemplate() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const rows = [
+        {
+          'Unit Sekolah': 'SMPIT Sinergi Islamic Boarding School',
+          'Nama Lengkap & Gelar': 'Ahmad Fauzi, S.Pd.',
+          'Tempat, Tgl Lahir': 'Bogor, 12 Mei 1990',
+          'NUPTK / NPK': '1234567890123456',
+          'Pendidikan Terakhir': 'S1 Pendidikan Matematika',
+          'No. SK Pertama': '005/SK-GTY/YICN/VII/2023',
+          'Tgl SK Pertama': '01 Juli 2023',
+          'TMT Awal GTY (YYYY-MM-DD)': '2023-07-01',
+          'Tugas Mengajar / Jabatan': 'Guru Mapel Matematika / Wakasek Kurikulum'
+        },
+        {
+          'Unit Sekolah': 'SMA IT Insan Cendekia Madani Gunung Geulis Bogor',
+          'Nama Lengkap & Gelar': 'Muhammad Ridwan, M.Pd.',
+          'Tempat, Tgl Lahir': 'Bandung, 10 November 1989',
+          'NUPTK / NPK': '4567890123456789',
+          'Pendidikan Terakhir': 'S2 Pendidikan Fisika',
+          'No. SK Pertama': '002/SK-GTY/YICN/VII/2023',
+          'Tgl SK Pertama': '01 Juli 2023',
+          'TMT Awal GTY (YYYY-MM-DD)': '2023-07-01',
+          'Tugas Mengajar / Jabatan': 'Guru Mapel Fisika / Kepala Lab IPA'
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_GTY_YICN');
+      XLSX.writeFile(wb, 'Template_Import_SK_GTY_YICN.xlsx');
+      showToast('Template Excel berhasil diunduh.', 'success');
+    }
+
+    function importExcelFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(ws);
+          if (!json || json.length === 0) {
+            showToast('File Excel kosong.', 'error');
+            return;
+          }
+          let added = 0;
+          json.forEach((row, idx) => {
+            const nama = row['Nama Lengkap & Gelar'] || row['Nama'];
+            if (!nama) return;
+            let unitVal = row['Unit Sekolah'] || state.unit;
+            if (unitVal === 'ALL') unitVal = 'SMPIT Sinergi Islamic Boarding School';
+
+            state.teachers.push({
+              id: 'imp_' + Date.now() + '_' + idx,
+              unit: String(unitVal).trim(),
+              nama: String(nama).trim(),
+              ttl: String(row['Tempat, Tgl Lahir'] || '-').trim(),
+              nuptk: String(row['NUPTK / NPK'] || '-').trim(),
+              pendidikan: String(row['Pendidikan Terakhir'] || '-').trim(),
+              noSkLama: String(row['No. SK Pertama'] || '').trim(),
+              tglSkLama: String(row['Tgl SK Pertama'] || '').trim(),
+              tmtAwal: String(row['TMT Awal GTY (YYYY-MM-DD)'] || row['TMT Awal GTY'] || state.tglSk).trim(),
+              jabatan: String(row['Tugas Mengajar / Jabatan'] || '-').trim(),
+              selected: true
+            });
+            added++;
+          });
+          saveStateToStorage();
+          renderGuruList();
+          renderPreview();
+          showToast(`Berhasil mengimpor ${added} data guru.`, 'success');
+          pushToGoogleSheet(true);
+        } catch (err) {
+          showToast('Gagal membaca file Excel: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 12. SINKRONISASI GOOGLE SHEETS (2-ARAH)
+    // =========================================================================
+    function updateSheetStatusUI(isSyncing = false, isError = false) {
+      const btn = document.getElementById('btnSheetStatus');
+      const dot = document.getElementById('sheetDot');
+      const txt = document.getElementById('sheetStatusText');
+
+      if (isSyncing) {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+        txt.textContent = 'Menyinkronkan...';
+      } else if (isError || !state.gasUrl) {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-red-50 text-red-700 border border-red-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        txt.textContent = 'Sheet Offline';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = 'Sheet Terhubung';
+      }
+    }
+
+    async function pushToGoogleSheet(silent = false) {
+      const url = (state.gasUrl || DEFAULT_GAS_URL).trim();
+      if (!url) return;
+      updateSheetStatusUI(true, false);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync',
+            teachers: state.teachers
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          updateSheetStatusUI(false, false);
+          if (!silent) showToast(data.message || 'Data tersimpan ke Google Sheets.', 'success');
+        } else {
+          updateSheetStatusUI(false, true);
+          if (!silent) showToast('Gagal sinkron: ' + (data.message || 'Error'), 'error');
+        }
+      } catch (err) {
+        updateSheetStatusUI(false, true);
+        if (!silent) showToast('Koneksi Google Sheet terganggu.', 'error');
+      }
+    }
+
+    async function pullFromGoogleSheet(silent = false) {
+      const url = (state.gasUrl || DEFAULT_GAS_URL).trim();
+      if (!url) return;
+      updateSheetStatusUI(true, false);
+      try {
+        const res = await fetch(`${url}?action=get&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === 'success' && Array.isArray(data.teachers)) {
+          if (data.teachers.length > 0) {
+            state.teachers = data.teachers;
+            saveStateToStorage();
+            renderGuruList();
+            renderPreview();
+          }
+          updateSheetStatusUI(false, false);
+          if (!silent) {
+            showToast(`Berhasil memuat ${data.teachers.length} data guru dari Google Sheet.`, 'success');
+          }
+        } else {
+          updateSheetStatusUI(false, true);
+          if (!silent) showToast('Gagal menarik data dari Google Sheet.', 'error');
+        }
+      } catch (err) {
+        updateSheetStatusUI(false, true);
+        if (!silent) showToast('Gagal terhubung ke Google Sheet.', 'error');
+      }
+    }
+
+    function openSheetModal() {
+      document.getElementById('inpGasUrl').value = state.gasUrl || DEFAULT_GAS_URL;
+      document.getElementById('gasCodeBlock').textContent = GAS_SOURCE_CODE;
+      const modal = document.getElementById('sheetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSheetModal() {
+      const modal = document.getElementById('sheetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAndTestGasUrl() {
+      const val = document.getElementById('inpGasUrl').value.trim();
+      state.gasUrl = val || DEFAULT_GAS_URL;
+      saveStateToStorage();
+      pullFromGoogleSheet(false);
+    }
+
+    function copyGasScript() {
+      navigator.clipboard.writeText(GAS_SOURCE_CODE).then(() => {
+        showToast('Kode Google Apps Script disalin ke clipboard.', 'success');
+      });
+    }
+
+    // =========================================================================
+    // 13. KONTROL ZOOM, TAB MOBILE & TOAST
+    // =========================================================================
+    function applyZoom() {
+      const el = document.getElementById('previewContainer');
+      el.style.transform = `scale(${currentZoom})`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(1.4, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      currentZoom = window.innerWidth < 640 ? 0.45 : 0.82;
+      applyZoom();
+    }
+
+    function switchMobileTab(tab) {
+      const leftPanel = document.getElementById('leftPanel');
+      const rightPanel = document.getElementById('rightPanel');
+      const btnEditor = document.getElementById('tabEditorBtn');
+      const btnPreview = document.getElementById('tabPreviewBtn');
+
+      if (tab === 'editor') {
+        leftPanel.classList.remove('hidden');
+        rightPanel.classList.add('hidden');
+        rightPanel.classList.remove('flex');
+        btnEditor.className = 'flex-1 py-2.5 text-sm font-semibold text-yicn border-b-2 border-yicn bg-white flex items-center justify-center gap-1.5';
+        btnPreview.className = 'flex-1 py-2.5 text-sm font-medium text-slate-600 flex items-center justify-center gap-1.5';
+      } else {
+        leftPanel.classList.add('hidden');
+        rightPanel.classList.remove('hidden');
+        rightPanel.classList.add('flex');
+        btnPreview.className = 'flex-1 py-2.5 text-sm font-semibold text-yicn border-b-2 border-yicn bg-white flex items-center justify-center gap-1.5';
+        btnEditor.className = 'flex-1 py-2.5 text-sm font-medium text-slate-600 flex items-center justify-center gap-1.5';
+        if (window.innerWidth < 640) {
+          currentZoom = 0.45;
+          applyZoom();
+        }
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const div = document.createElement('div');
+      div.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium transition-opacity duration-300`;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 14. INISIALISASI SAAT HALAMAN DIBUKA (AUTO-SYNC GOOGLE SHEET)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadStateFromStorage();
+        syncInputsFromState();
+        renderGuruList();
+        renderPreview();
+        resetZoom();
+
+        // Otomatis tarik data terbaru dari Google Sheet saat dibuka di perangkat mana pun
+        if (state.gasUrl) {
+          pullFromGoogleSheet(true);
+        }
+      } catch (err) {
+        console.error('Initialization Error:', err);
+        showToast('Terjadi kesalahan saat memuat aplikasi.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
